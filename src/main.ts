@@ -60,11 +60,16 @@ initializeEngine(canvas).then(engine => {
     });
 
     // resize the canvas when the window is resized
-    window.addEventListener('resize', function () {
+    // - mobile browsers also change the visible area when their toolbars
+    //   show or hide, which some only report through visualViewport
+    const onResize = function () {
         engine.resize();
         // Update PIP viewport dimensions to match new canvas aspect ratio
         app?.updateHMDEyeCameraViewports();
-    });
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
 }).catch(error => {
     console.error('Failed to initialize engine:', error);
     document.body.innerHTML = `
