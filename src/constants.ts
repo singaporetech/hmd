@@ -79,12 +79,16 @@ export interface HMDPreset {
 /**
  * Google Cardboard V2 HMD preset
  * Specs: f=40mm, ipd=64mm, eyeRelief=18mm, distLens2Display=39mm,
- *        displayWidth=120.96mm, displayHeight=68.03mm, lensDiameter=34mm
+ *        lensDiameter=34mm
+ * Display: iPhone 17 Pro / 18 Pro screen (6.3-inch, 2622x1206 px at 460 ppi)
+ *          = 144.8mm x 66.6mm, from Apple's published tech specs. Matching the
+ *          real phone keeps simulated millimetres equal to real ones in a
+ *          Cardboard. Earlier versions used 120.96mm x 68mm.
  */
 export const HMD_CARDBOARD_V2: HMDPreset = {
   eyeRelief: 0.018,
-  displayWidth: 0.12096,
-  displayHeight: 0.068,
+  displayWidth: 0.1448,
+  displayHeight: 0.0666,
   displayDepth: 0.005,
   lensDiameter: 0.034,
   lensDepth: 0.005,
