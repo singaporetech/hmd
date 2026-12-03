@@ -35,6 +35,7 @@ import { SPLATFileLoader } from "@babylonjs/loaders";
 import { FrustumVisualizer } from "./frustumVisualizer";
 import { VacVisualizer } from "./vacVisualizer";
 import { HMD } from "./hmd";
+import { fitVrEyeViewports } from "./vrViewport";
 import {
   LAYER_NONE,
   LAYER_SCENE,
@@ -605,15 +606,31 @@ export class App {
 
   /**
    * Update HMD eye camera viewports when the window (browser) is resized.
-   * - if display mode is VR, the PIP viewports should fill the screen
+   * - if display mode is VR, each eye takes half the canvas as before. On a
+   *   phone or tablet browser whose toolbars make the canvas shorter than the
+   *   screen, the eyes keep their full-screen shape instead: one centred panel
+   *   with the eyes meeting at the midline and bars at the outer edges
    */
   updateHMDEyeCameraViewports() {
+    // x of the right eye viewport, which in VR is not always pipX + pipWidth
+    let rightX: number;
     if (this.currDisplayMode === DisplayMode.VR) {
-      // In VR mode, each eye should fill half the screen horizontally
-      this.pipViewPortWidth = 0.5;
-      this.pipViewPortHeight = 1.0;
-      this.pipViewPortX = 0.0;
-      this.pipViewPortY = 0.0;
+      // Only touch-first devices (phones, tablets) get the browser-bar
+      // correction. Desktop windows keep the original half-and-half layout.
+      const isTouchFirst =
+        typeof window !== "undefined" &&
+        !!window.matchMedia?.("(pointer: coarse)").matches;
+      const layout = fitVrEyeViewports(
+        this.engine.getRenderWidth(),
+        this.engine.getRenderHeight(),
+        isTouchFirst ? window.screen.width : 0,
+        isTouchFirst ? window.screen.height : 0,
+      );
+      this.pipViewPortWidth = layout.width;
+      this.pipViewPortHeight = layout.height;
+      this.pipViewPortX = layout.leftX;
+      this.pipViewPortY = layout.y;
+      rightX = layout.rightX;
     } else {
       // Calculate PIP viewport dimensions
       // Viewport WIDTH scales with displayWidth
@@ -655,6 +672,7 @@ export class App {
       this.pipViewPortX = 1 - this.pipViewPortWidth * 2;
       // Y: positioned one height from the top edge  
       this.pipViewPortY = 1 - this.pipViewPortHeight;
+      rightX = this.pipViewPortX + this.pipViewPortWidth;
     }
 
     // set the new viewport parameters
@@ -664,7 +682,7 @@ export class App {
     this.hmd.camL.viewport.y = this.pipViewPortY;
     this.hmd.camR.viewport.width = this.pipViewPortWidth;
     this.hmd.camR.viewport.height = this.pipViewPortHeight;
-    this.hmd.camR.viewport.x = this.pipViewPortX + this.pipViewPortWidth;
+    this.hmd.camR.viewport.x = rightX;
     this.hmd.camR.viewport.y = this.pipViewPortY;
   }
 

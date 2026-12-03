@@ -17,6 +17,7 @@
         "test:ui": "vitest --ui",
         "test:run": "vitest --run",
         "test:projection": "node --test tests/offAxisProjection.node.mjs",
+        "test:viewport": "node --test tests/vrViewport.node.mjs",
         "clean": "rm -rf dist node_modules package-lock.json"
     },
     "keywords": [],
