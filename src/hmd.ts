@@ -37,6 +37,7 @@ import {
 } from "./constants";
 
 import { offAxisProjectionLH } from "./offAxisProjection";
+import { resizeDisplayMesh } from "./displayResize";
 
 export class HMD {
   private scene: Scene;
@@ -368,34 +369,7 @@ export class HMD {
    *   and reattach children
    */
   private updateDisplaySize() {
-    // get the current width and height of the display
-    const boundingInfo = this.display.getBoundingInfo().boundingBox;
-    const currWidth = boundingInfo.maximumWorld.x - boundingInfo.minimumWorld.x;
-    const currHeight =
-      boundingInfo.maximumWorld.y - boundingInfo.minimumWorld.y;
-
-    // only update if the width or height has changed
-    if (this.displayWidth === currWidth && this.displayHeight === currHeight) {
-      return;
-    }
-
-    const scalingFactorX = this.displayWidth / currWidth;
-    const scalingFactorY = this.displayHeight / currHeight;
-
-    // detach children
-    const children = this.display.getChildMeshes();
-    children.forEach((child) => {
-      child.setParent(null);
-    });
-
-    // update the display size
-    this.display.scaling.x *= scalingFactorX;
-    this.display.scaling.y *= scalingFactorY;
-
-    // reattach children
-    children.forEach((child) => {
-      child.setParent(this.display);
-    });
+    resizeDisplayMesh(this.display, this.displayWidth, this.displayHeight);
   }
 
   /**
