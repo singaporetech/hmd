@@ -20,6 +20,12 @@
             margin: 0;
             padding: 0;
             text-align: center;
+            /* stop long presses from selecting the page or opening the iOS
+               copy/look-up callout while dragging sliders or the view */
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         #renderCanvas {
